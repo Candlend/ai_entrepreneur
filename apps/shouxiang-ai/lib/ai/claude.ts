@@ -25,9 +25,13 @@ export class ClaudeClient {
     output: 0,
   };
 
-  constructor(apiKey?: string) {
+  constructor() {
+    const apiKey = process.env.ANTHROPIC_API_KEY;
+    if (!apiKey) {
+      throw new Error("ANTHROPIC_API_KEY environment variable is required");
+    }
     this.client = new Anthropic({
-      apiKey: apiKey || process.env.ANTHROPIC_API_KEY,
+      apiKey,
     });
   }
 

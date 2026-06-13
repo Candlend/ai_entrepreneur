@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Camera, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -20,6 +20,15 @@ export function FoodPhotoUpload({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
+  // 清理 Object URL 以防止内存泄漏
+  useEffect(() => {
+    return () => {
+      if (preview) {
+        URL.revokeObjectURL(preview);
+      }
+    };
+  }, [preview]);
+
   const handleFileSelect = async (file: File) => {
     setError(null);
 
@@ -30,6 +39,11 @@ export function FoodPhotoUpload({
     }
 
     try {
+      // 清理旧的 Object URL
+      if (preview) {
+        URL.revokeObjectURL(preview);
+      }
+
       const base64 = await compressImage(file, 800, 0.8);
       const previewUrl = URL.createObjectURL(file);
       setPreview(previewUrl);
@@ -48,6 +62,9 @@ export function FoodPhotoUpload({
   };
 
   const handleClearPreview = () => {
+    if (preview) {
+      URL.revokeObjectURL(preview);
+    }
     setPreview(null);
     setError(null);
     if (fileInputRef.current) fileInputRef.current.value = "";

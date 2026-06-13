@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getClaudeClient } from "@/lib/ai/claude";
+import { validateBase64Image } from "@/lib/utils/image-validation";
 import type { APIError } from "@/types";
 
 export const runtime = "nodejs";
@@ -19,6 +20,18 @@ export async function POST(request: NextRequest) {
         {
           error: "MISSING_IMAGE",
           message: "缺少图片数据",
+        },
+        { status: 400 },
+      );
+    }
+
+    // 验证图片格式和大小
+    const validation = validateBase64Image(image);
+    if (!validation.valid) {
+      return NextResponse.json<APIError>(
+        {
+          error: "INVALID_IMAGE",
+          message: validation.error!,
         },
         { status: 400 },
       );
