@@ -1,22 +1,29 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Loader2, Check } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { FoodPhotoUpload } from "@/components/food/food-photo-upload";
 import { FoodRecognitionResultDisplay } from "@/components/food/food-recognition-result";
 import type { FoodRecognitionResult, APIError } from "@/types";
+import { useFoodTracking } from "@/lib/context/FoodTrackingContext";
 
 export default function ScanPage() {
+  const router = useRouter();
+  const { addFoodEntry } = useFoodTracking();
   const [result, setResult] = useState<FoodRecognitionResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
 
-  const handleImageSelected = async (base64Image: string) => {
+  const handleImageSelected = async (base64Image: string, previewUrl?: string) => {
     setIsLoading(true);
     setError(null);
     setResult(null);
+    setImagePreviewUrl(previewUrl || null);
 
     try {
       const response = await fetch("/api/food/recognize", {
@@ -43,9 +50,26 @@ export default function ScanPage() {
     }
   };
 
+  const handleSave = async () => {
+    if (!result) return;
+
+    setIsSaving(true);
+    try {
+      await addFoodEntry(result, imagePreviewUrl || undefined);
+      // Navigate back to home page
+      router.push("/");
+    } catch (err: any) {
+      console.error("Failed to save entry:", err);
+      setError(err.message || "保存失败，请重试");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const handleReset = () => {
     setResult(null);
     setError(null);
+    setImagePreviewUrl(null);
   };
 
   return (
@@ -81,7 +105,7 @@ export default function ScanPage() {
               <p className="text-xs text-muted-foreground">这可能需要几秒钟</p>
             </div>
           ) : result ? (
-            <>
+            <div data-testid="recognition-result">
               <FoodRecognitionResultDisplay result={result} />
               <div className="flex gap-4">
                 <Button
@@ -91,9 +115,26 @@ export default function ScanPage() {
                 >
                   重新识别
                 </Button>
-                <Button className="flex-1">保存记录</Button>
+                <Button
+                  data-testid="save-to-today-button"
+                  onClick={handleSave}
+                  className="flex-1"
+                  disabled={isSaving}
+                >
+                  {isSaving ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      保存中...
+                    </>
+                  ) : (
+                    <>
+                      <Check className="mr-2 h-4 w-4" />
+                      保存记录
+                    </>
+                  )}
+                </Button>
               </div>
-            </>
+            </div>
           ) : (
             <FoodPhotoUpload
               onImageSelected={handleImageSelected}

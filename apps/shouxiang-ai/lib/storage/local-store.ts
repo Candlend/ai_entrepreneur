@@ -31,6 +31,7 @@ export interface StorageAdapter {
   // User Profile
   getUserProfile(userId: string): Promise<UserProfile | undefined>;
   saveUserProfile(profile: UserProfile): Promise<void>;
+  deleteUserProfile(userId: string): Promise<void>;
 
   // Food Entries
   saveFoodEntry(entry: FoodEntry): Promise<void>;
@@ -41,12 +42,14 @@ export interface StorageAdapter {
   ): Promise<FoodEntry[]>;
   getFoodEntry(id: string): Promise<FoodEntry | undefined>;
   deleteFoodEntry(id: string): Promise<void>;
+  deleteFoodEntriesByUserId(userId: string): Promise<void>;
 
   // Body Fat Entries
   saveBodyFatEntry(entry: BodyFatEntry): Promise<void>;
   getBodyFatEntries(userId: string, limit?: number): Promise<BodyFatEntry[]>;
   getBodyFatEntry(id: string): Promise<BodyFatEntry | undefined>;
   deleteBodyFatEntry(id: string): Promise<void>;
+  deleteBodyFatEntriesByUserId(userId: string): Promise<void>;
 }
 
 /**
@@ -59,6 +62,10 @@ export class IndexedDBAdapter implements StorageAdapter {
 
   async saveUserProfile(profile: UserProfile): Promise<void> {
     await db.userProfiles.put(profile);
+  }
+
+  async deleteUserProfile(userId: string): Promise<void> {
+    await db.userProfiles.delete(userId);
   }
 
   async saveFoodEntry(entry: FoodEntry): Promise<void> {
@@ -89,6 +96,13 @@ export class IndexedDBAdapter implements StorageAdapter {
     await db.foodEntries.delete(id);
   }
 
+  async deleteFoodEntriesByUserId(userId: string): Promise<void> {
+    const entries = await db.foodEntries.where("userId").equals(userId).toArray();
+    for (const entry of entries) {
+      await db.foodEntries.delete(entry.id);
+    }
+  }
+
   async saveBodyFatEntry(entry: BodyFatEntry): Promise<void> {
     await db.bodyFatEntries.put(entry);
   }
@@ -111,6 +125,13 @@ export class IndexedDBAdapter implements StorageAdapter {
 
   async deleteBodyFatEntry(id: string): Promise<void> {
     await db.bodyFatEntries.delete(id);
+  }
+
+  async deleteBodyFatEntriesByUserId(userId: string): Promise<void> {
+    const entries = await db.bodyFatEntries.where("userId").equals(userId).toArray();
+    for (const entry of entries) {
+      await db.bodyFatEntries.delete(entry.id);
+    }
   }
 }
 

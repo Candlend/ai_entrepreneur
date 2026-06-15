@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { UserProfileProvider } from "@/lib/context/UserProfileContext";
+import { FoodTrackingProvider } from "@/lib/context/FoodTrackingContext";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -24,7 +26,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN">
-      <body className={inter.variable}>{children}</body>
+      <body className={inter.variable}>
+        <UserProfileProvider>
+          <FoodTrackingProvider>
+            {children}
+          </FoodTrackingProvider>
+        </UserProfileProvider>
+      </body>
     </html>
   );
 }

@@ -1,4 +1,4 @@
-import type { UserProfile } from "@/types";
+import type { UserProfile, ActivityLevel } from "@/types";
 
 /**
  * 使用Mifflin-St Jeor公式计算基础代谢率 (BMR)
@@ -16,21 +16,6 @@ export function calculateBMR(
   const base = 10 * weight + 6.25 * height - 5 * age;
   return gender === "male" ? base + 5 : base - 161;
 }
-
-/**
- * 活动系数
- * sedentary: 久坐 (几乎不运动)
- * light: 轻度活动 (每周1-3天运动)
- * moderate: 中度活动 (每周3-5天运动)
- * active: 高度活动 (每周6-7天运动)
- * veryActive: 非常活跃 (每天2次运动或体力劳动)
- */
-export type ActivityLevel =
-  | "sedentary"
-  | "light"
-  | "moderate"
-  | "active"
-  | "veryActive";
 
 export const ACTIVITY_MULTIPLIERS: Record<ActivityLevel, number> = {
   sedentary: 1.2,
@@ -129,11 +114,13 @@ export function calculateMacroTargets(dailyCalories: number): {
  */
 export function updateUserProfileCalculations(
   profile: Partial<UserProfile>,
-  activityLevel: ActivityLevel = "sedentary",
+  activityLevel?: ActivityLevel,
 ): Partial<UserProfile> {
   if (!profile.weight || !profile.height || !profile.age || !profile.gender) {
     return profile;
   }
+
+  const finalActivityLevel = activityLevel || profile.activityLevel || "sedentary";
 
   const bmr = calculateBMR(
     profile.weight,
@@ -141,11 +128,12 @@ export function updateUserProfileCalculations(
     profile.age,
     profile.gender,
   );
-  const tdee = calculateTDEE(bmr, activityLevel);
+  const tdee = calculateTDEE(bmr, finalActivityLevel);
   const dailyCalorieGoal = calculateDailyCalorieGoal(tdee, "lose");
 
   return {
     ...profile,
+    activityLevel: finalActivityLevel,
     bmr,
     tdee,
     dailyCalorieGoal,

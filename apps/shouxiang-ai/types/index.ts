@@ -1,6 +1,21 @@
 /**
  * 用户资料接口
  */
+/**
+ * 活动系数
+ * sedentary: 久坐 (几乎不运动)
+ * light: 轻度活动 (每周1-3天运动)
+ * moderate: 中度活动 (每周3-5天运动)
+ * active: 高度活动 (每周6-7天运动)
+ * veryActive: 非常活跃 (每天2次运动或体力劳动)
+ */
+export type ActivityLevel =
+  | "sedentary"
+  | "light"
+  | "moderate"
+  | "active"
+  | "veryActive";
+
 export interface UserProfile {
   id: string;
   gender: "male" | "female";
@@ -11,6 +26,7 @@ export interface UserProfile {
   bmr: number; // 基础代谢率 (Basal Metabolic Rate)
   tdee: number; // 每日总能量消耗 (Total Daily Energy Expenditure)
   dailyCalorieGoal: number; // 每日热量目标
+  activityLevel: ActivityLevel;
   createdAt: string;
   updatedAt: string;
 }
