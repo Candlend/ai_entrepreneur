@@ -7,15 +7,18 @@ import type { UserProfile } from "@/types";
  * 男性: BMR = 10 × 体重(kg) + 6.25 × 身高(cm) - 5 × 年龄 + 5
  * 女性: BMR = 10 × 体重(kg) + 6.25 × 身高(cm) - 5 × 年龄 - 161
  */
-export function calculateBMR(
-  weight: number,
-  height: number,
-  age: number,
-  gender: "male" | "female",
-): number {
+export function calculateBMR(params: {
+  weight: number;
+  height: number;
+  age: number;
+  gender: "male" | "female";
+}): number {
+  const { weight, height, age, gender } = params;
   const base = 10 * weight + 6.25 * height - 5 * age;
   return gender === "male" ? base + 5 : base - 161;
 }
+
+import type { ActivityLevel } from "@/types";
 
 /**
  * 活动系数
@@ -23,21 +26,14 @@ export function calculateBMR(
  * light: 轻度活动 (每周1-3天运动)
  * moderate: 中度活动 (每周3-5天运动)
  * active: 高度活动 (每周6-7天运动)
- * veryActive: 非常活跃 (每天2次运动或体力劳动)
+ * very_active: 非常活跃 (每天2次运动或体力劳动)
  */
-export type ActivityLevel =
-  | "sedentary"
-  | "light"
-  | "moderate"
-  | "active"
-  | "veryActive";
-
 export const ACTIVITY_MULTIPLIERS: Record<ActivityLevel, number> = {
   sedentary: 1.2,
   light: 1.375,
   moderate: 1.55,
   active: 1.725,
-  veryActive: 1.9,
+  very_active: 1.9,
 };
 
 /**
@@ -135,12 +131,12 @@ export function updateUserProfileCalculations(
     return profile;
   }
 
-  const bmr = calculateBMR(
-    profile.weight,
-    profile.height,
-    profile.age,
-    profile.gender,
-  );
+  const bmr = calculateBMR({
+    weight: profile.weight,
+    height: profile.height,
+    age: profile.age,
+    gender: profile.gender,
+  });
   const tdee = calculateTDEE(bmr, activityLevel);
   const dailyCalorieGoal = calculateDailyCalorieGoal(tdee, "lose");
 

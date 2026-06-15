@@ -1,4 +1,9 @@
 /**
+ * 活动水平类型
+ */
+export type ActivityLevel = "sedentary" | "light" | "moderate" | "active" | "very_active";
+
+/**
  * 用户资料接口
  */
 export interface UserProfile {
@@ -8,6 +13,7 @@ export interface UserProfile {
   height: number; // cm
   weight: number; // kg
   goalWeight: number; // kg
+  activityLevel: ActivityLevel;
   bmr: number; // 基础代谢率 (Basal Metabolic Rate)
   tdee: number; // 每日总能量消耗 (Total Daily Energy Expenditure)
   dailyCalorieGoal: number; // 每日热量目标

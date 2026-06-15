@@ -180,3 +180,41 @@ export async function clearAllData(): Promise<void> {
   await db.open();
   storageInstance = null;
 }
+
+/**
+ * 快捷获取用户资料（默认user-1）
+ */
+export async function getLocalStorage(): Promise<UserProfile | null> {
+  const storage = getStorage();
+  const profile = await storage.getUserProfile("user-1");
+  return profile || null;
+}
+
+/**
+ * 快捷保存用户资料
+ */
+export async function saveLocalStorage(profile: UserProfile): Promise<void> {
+  const storage = getStorage();
+  await storage.saveUserProfile(profile);
+}
+
+/**
+ * 获取今日食物记录
+ */
+export async function getTodayFoodEntries(): Promise<FoodEntry[]> {
+  const storage = getStorage();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  return await storage.getFoodEntries("user-1", today, tomorrow);
+}
+
+/**
+ * 保存食物记录到今日
+ */
+export async function saveFoodEntryToToday(entry: FoodEntry): Promise<void> {
+  const storage = getStorage();
+  await storage.saveFoodEntry(entry);
+}
