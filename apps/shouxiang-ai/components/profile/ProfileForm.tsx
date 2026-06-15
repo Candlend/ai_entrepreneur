@@ -110,13 +110,14 @@ export function ProfileForm({ onSaved }: ProfileFormProps) {
     <Card className="p-6">
       <h2 className="text-2xl font-bold mb-6">{profile ? '编辑个人资料' : '设置个人资料'}</h2>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form data-testid="profile-form" onSubmit={handleSubmit} className="space-y-6">
         {/* Gender */}
         <div>
           <label className="block text-sm font-medium mb-2">性别 *</label>
           <div className="flex gap-4">
             <label className="flex items-center gap-2 cursor-pointer">
               <input
+                data-testid="gender-select"
                 type="radio"
                 name="gender"
                 value="male"
@@ -145,6 +146,7 @@ export function ProfileForm({ onSaved }: ProfileFormProps) {
           <div>
             <label className="block text-sm font-medium mb-2">年龄 (岁) *</label>
             <input
+              data-testid="age-input"
               type="number"
               min="1"
               max="120"
@@ -158,6 +160,7 @@ export function ProfileForm({ onSaved }: ProfileFormProps) {
           <div>
             <label className="block text-sm font-medium mb-2">身高 (cm) *</label>
             <input
+              data-testid="height-input"
               type="number"
               min="100"
               max="250"
@@ -172,6 +175,7 @@ export function ProfileForm({ onSaved }: ProfileFormProps) {
           <div>
             <label className="block text-sm font-medium mb-2">当前体重 (kg) *</label>
             <input
+              data-testid="weight-input"
               type="number"
               min="20"
               max="300"
@@ -188,6 +192,7 @@ export function ProfileForm({ onSaved }: ProfileFormProps) {
         <div>
           <label className="block text-sm font-medium mb-2">目标体重 (kg) *</label>
           <input
+            data-testid="goal-weight-input"
             type="number"
             min="20"
             max="300"
@@ -209,6 +214,7 @@ export function ProfileForm({ onSaved }: ProfileFormProps) {
                 className="flex items-start gap-3 p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-blue-300 transition-colors"
               >
                 <input
+                  data-testid="activity-level-select"
                   type="radio"
                   name="activityLevel"
                   value={level.value}
@@ -232,11 +238,11 @@ export function ProfileForm({ onSaved }: ProfileFormProps) {
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
                 <span className="text-gray-600">基础代谢 (BMR):</span>
-                <span className="ml-2 font-semibold">{Math.round(previewStats.bmr)} 千卡/天</span>
+                <span data-testid="bmr-value" className="ml-2 font-semibold">{Math.round(previewStats.bmr)} 千卡/天</span>
               </div>
               <div>
                 <span className="text-gray-600">每日总消耗 (TDEE):</span>
-                <span className="ml-2 font-semibold">{previewStats.tdee} 千卡/天</span>
+                <span data-testid="tdee-value" className="ml-2 font-semibold">{previewStats.tdee} 千卡/天</span>
               </div>
               <div>
                 <span className="text-gray-600">减重目标:</span>
@@ -248,6 +254,7 @@ export function ProfileForm({ onSaved }: ProfileFormProps) {
 
         {/* Submit Button */}
         <Button
+          data-testid="save-button"
           type="submit"
           className="w-full py-6 text-lg"
           disabled={isSaving || !hasRequiredFields}

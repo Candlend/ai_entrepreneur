@@ -38,7 +38,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div data-testid="home-page" className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="sticky top-0 z-10 bg-white border-b">
         <div className="flex items-center justify-between px-4 py-3">
@@ -63,8 +63,8 @@ export default function HomePage() {
               strokeWidth={14}
               label={
                 <div className="flex flex-col items-center">
-                  <span className="text-3xl font-bold">{stats.totalCalories}</span>
-                  <span className="text-sm text-gray-500">/ {stats.goalCalories} 千卡</span>
+                  <span data-testid="calories-consumed" className="text-3xl font-bold">{stats.totalCalories}</span>
+                  <span data-testid="calories-goal" className="text-sm text-gray-500">/ {stats.goalCalories} 千卡</span>
                 </div>
               }
             />
@@ -99,7 +99,7 @@ export default function HomePage() {
       {/* Floating Action Button */}
       <div className="fixed bottom-6 left-0 right-0 flex justify-center">
         <Link href="/scan">
-          <Button size="lg" className="h-16 px-8 shadow-lg">
+          <Button data-testid="scan-food-button" size="lg" className="h-16 px-8 shadow-lg">
             <Camera className="mr-2 h-6 w-6" />
             拍照识别
           </Button>

@@ -105,7 +105,7 @@ export default function ScanPage() {
               <p className="text-xs text-muted-foreground">这可能需要几秒钟</p>
             </div>
           ) : result ? (
-            <>
+            <div data-testid="recognition-result">
               <FoodRecognitionResultDisplay result={result} />
               <div className="flex gap-4">
                 <Button
@@ -116,6 +116,7 @@ export default function ScanPage() {
                   重新识别
                 </Button>
                 <Button
+                  data-testid="save-to-today-button"
                   onClick={handleSave}
                   className="flex-1"
                   disabled={isSaving}
@@ -133,7 +134,7 @@ export default function ScanPage() {
                   )}
                 </Button>
               </div>
-            </>
+            </div>
           ) : (
             <FoodPhotoUpload
               onImageSelected={handleImageSelected}

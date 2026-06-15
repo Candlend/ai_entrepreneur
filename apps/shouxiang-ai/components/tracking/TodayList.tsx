@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { X, Clock, Flame } from 'lucide-react';
@@ -40,7 +41,7 @@ export function TodayList({ onAddFood }: TodayListProps) {
   };
 
   return (
-    <div className="space-y-4">
+    <div data-testid="today-list" className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold">今日记录</h3>
         <span className="text-sm text-gray-500">
@@ -48,9 +49,10 @@ export function TodayList({ onAddFood }: TodayListProps) {
         </span>
       </div>
 
-      {todayEntries.map((entry) => (
+      {todayEntries.map((entry, index) => (
         <FoodEntryCard
           key={entry.id}
+          index={index}
           entry={entry}
           onDelete={deleteFoodEntry}
           formatTime={formatTime}
@@ -61,12 +63,13 @@ export function TodayList({ onAddFood }: TodayListProps) {
 }
 
 interface FoodEntryCardProps {
+  index: number;
   entry: FoodEntry;
   onDelete: (id: string) => Promise<void>;
   formatTime: (timestamp: string) => string;
 }
 
-function FoodEntryCard({ entry, onDelete, formatTime }: FoodEntryCardProps) {
+function FoodEntryCard({ index, entry, onDelete, formatTime }: FoodEntryCardProps) {
   const [isDeleting, setIsDeleting] = useState(false);
 
   const handleDelete = async () => {
@@ -84,7 +87,7 @@ function FoodEntryCard({ entry, onDelete, formatTime }: FoodEntryCardProps) {
   };
 
   return (
-    <Card className="p-4">
+    <Card data-testid={`food-entry-item-${index}`} className="p-4">
       <div className="flex items-start justify-between">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-2">
@@ -103,9 +106,9 @@ function FoodEntryCard({ entry, onDelete, formatTime }: FoodEntryCardProps) {
 
           <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between">
             <div className="flex items-center gap-4 text-sm text-gray-500">
-              <span>蛋白质: {entry.macros.protein}g</span>
-              <span>碳水: {entry.macros.carbs}g</span>
-              <span>脂肪: {entry.macros.fat}g</span>
+              <span data-testid="protein-value">蛋白质: {entry.macros.protein}g</span>
+              <span data-testid="carbs-value">碳水: {entry.macros.carbs}g</span>
+              <span data-testid="fat-value">脂肪: {entry.macros.fat}g</span>
             </div>
             <span className="font-semibold text-blue-600">
               {entry.totalCalories} 千卡
@@ -114,6 +117,7 @@ function FoodEntryCard({ entry, onDelete, formatTime }: FoodEntryCardProps) {
         </div>
 
         <Button
+          data-testid="delete-button"
           variant="destructive"
           size="icon"
           className="ml-3 flex-shrink-0"
@@ -136,5 +140,3 @@ function FoodEntryCard({ entry, onDelete, formatTime }: FoodEntryCardProps) {
     </Card>
   );
 }
-
-import { useState } from 'react';

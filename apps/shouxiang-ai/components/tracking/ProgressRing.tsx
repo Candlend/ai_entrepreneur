@@ -30,8 +30,9 @@ export function ProgressRing({
   }
 
   return (
-    <div className="relative inline-flex items-center justify-center">
+    <div data-testid="progress-ring" className="relative inline-flex items-center justify-center">
       <svg
+        data-testid="ring-visual"
         width={size}
         height={size}
         viewBox={`0 0 ${size} ${size}`}
