@@ -1,100 +1,110 @@
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { Camera, User } from "lucide-react";
 import Link from "next/link";
-import { Camera, History, Activity, User } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { ProgressRing } from "@/components/tracking/ProgressRing";
+import { TodayList } from "@/components/tracking/TodayList";
+import { useUserProfile } from "@/lib/context/UserProfileContext";
+import { useFoodTracking } from "@/lib/context/FoodTrackingContext";
 
 export default function HomePage() {
+  const router = useRouter();
+  const { profile, isLoading: isProfileLoading } = useUserProfile();
+  const { getTodayStats } = useFoodTracking();
+
+  const stats = getTodayStats(profile);
+
+  // Redirect to profile page if no profile exists
+  useEffect(() => {
+    if (!isProfileLoading && !profile) {
+      router.push("/profile");
+    }
+  }, [profile, isProfileLoading, router]);
+
+  if (isProfileLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-gray-500">加载中...</div>
+      </div>
+    );
+  }
+
+  if (!profile) {
+    return null; // Will redirect via useEffect
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b">
-        <div className="container max-w-2xl mx-auto px-4 py-6">
-          <h1 className="text-3xl font-bold text-primary">瘦享AI</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            AI驱动的智能减肥助手
-          </p>
+      {/* Header */}
+      <header className="sticky top-0 z-10 bg-white border-b">
+        <div className="flex items-center justify-between px-4 py-3">
+          <h1 className="text-xl font-bold">瘦享AI</h1>
+          <Link href="/profile">
+            <Button variant="ghost" size="icon">
+              <User className="h-5 w-5" />
+            </Button>
+          </Link>
         </div>
       </header>
 
-      <main className="container max-w-2xl mx-auto p-4 pb-20 space-y-6">
-        <Card className="border-primary/20">
-          <CardHeader>
-            <CardTitle>今日摄入</CardTitle>
-            <CardDescription>还未记录今日饮食</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="text-center py-8">
-              <p className="text-4xl font-bold text-muted-foreground">0</p>
-              <p className="text-sm text-muted-foreground mt-2">千卡</p>
+      <main className="container max-w-2xl mx-auto p-4 pb-32">
+        {/* Progress Section */}
+        <Card className="p-6 mb-6">
+          <div className="text-center">
+            <h2 className="text-lg font-semibold mb-6">今日摄入进度</h2>
+
+            <ProgressRing
+              percentage={stats.percentage}
+              size={180}
+              strokeWidth={14}
+              label={
+                <div className="flex flex-col items-center">
+                  <span className="text-3xl font-bold">{stats.totalCalories}</span>
+                  <span className="text-sm text-gray-500">/ {stats.goalCalories} 千卡</span>
+                </div>
+              }
+            />
+
+            <div className="mt-6 grid grid-cols-3 gap-4">
+              <div className="text-center">
+                <div className="text-xl font-bold text-blue-600">
+                  {stats.totalProtein}g
+                </div>
+                <div className="text-xs text-gray-500">蛋白质</div>
+              </div>
+              <div className="text-center">
+                <div className="text-xl font-bold text-yellow-600">
+                  {stats.totalCarbs}g
+                </div>
+                <div className="text-xs text-gray-500">碳水化合物</div>
+              </div>
+              <div className="text-center">
+                <div className="text-xl font-bold text-red-600">
+                  {stats.totalFat}g
+                </div>
+                <div className="text-xs text-gray-500">脂肪</div>
+              </div>
             </div>
-          </CardContent>
+          </div>
         </Card>
 
-        <div className="grid grid-cols-2 gap-4">
-          <Link href="/scan" className="block">
-            <Card className="hover:shadow-md transition-shadow cursor-pointer h-full">
-              <CardContent className="flex flex-col items-center justify-center p-6 space-y-3">
-                <div className="p-4 rounded-full bg-primary/10">
-                  <Camera className="h-8 w-8 text-primary" />
-                </div>
-                <div className="text-center">
-                  <p className="font-semibold">食物识别</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    拍照识别食物
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-
-          <Card className="opacity-50 cursor-not-allowed">
-            <CardContent className="flex flex-col items-center justify-center p-6 space-y-3">
-              <div className="p-4 rounded-full bg-gray-100">
-                <History className="h-8 w-8 text-gray-400" />
-              </div>
-              <div className="text-center">
-                <p className="font-semibold text-gray-400">历史记录</p>
-                <p className="text-xs text-muted-foreground mt-1">即将推出</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="opacity-50 cursor-not-allowed">
-            <CardContent className="flex flex-col items-center justify-center p-6 space-y-3">
-              <div className="p-4 rounded-full bg-gray-100">
-                <Activity className="h-8 w-8 text-gray-400" />
-              </div>
-              <div className="text-center">
-                <p className="font-semibold text-gray-400">体脂分析</p>
-                <p className="text-xs text-muted-foreground mt-1">即将推出</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="opacity-50 cursor-not-allowed">
-            <CardContent className="flex flex-col items-center justify-center p-6 space-y-3">
-              <div className="p-4 rounded-full bg-gray-100">
-                <User className="h-8 w-8 text-gray-400" />
-              </div>
-              <div className="text-center">
-                <p className="font-semibold text-gray-400">个人资料</p>
-                <p className="text-xs text-muted-foreground mt-1">即将推出</p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="rounded-lg bg-blue-50 border border-blue-200 p-4">
-          <p className="text-sm text-blue-900 font-medium">⚠️ MVP 开发阶段</p>
-          <p className="text-xs text-blue-700 mt-1">
-            当前版本仅包含食物识别功能，其他功能正在开发中
-          </p>
-        </div>
+        {/* Today's Entries */}
+        <TodayList onAddFood={() => router.push("/scan")} />
       </main>
+
+      {/* Floating Action Button */}
+      <div className="fixed bottom-6 left-0 right-0 flex justify-center">
+        <Link href="/scan">
+          <Button size="lg" className="h-16 px-8 shadow-lg">
+            <Camera className="mr-2 h-6 w-6" />
+            拍照识别
+          </Button>
+        </Link>
+      </div>
     </div>
   );
 }

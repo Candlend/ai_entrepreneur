@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { compressImage, validateImageFile } from "@/lib/utils";
 
 interface FoodPhotoUploadProps {
-  onImageSelected: (base64Image: string) => void;
+  onImageSelected: (base64Image: string, previewUrl?: string) => void;
   isLoading?: boolean;
 }
 
@@ -47,7 +47,7 @@ export function FoodPhotoUpload({
       const base64 = await compressImage(file, 800, 0.8);
       const previewUrl = URL.createObjectURL(file);
       setPreview(previewUrl);
-      onImageSelected(base64);
+      onImageSelected(base64, previewUrl);
     } catch (err) {
       console.error("Image compression error:", err);
       setError("图片处理失败，请重试");
