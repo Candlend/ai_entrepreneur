@@ -16,13 +16,13 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div data-testid="profile-page" className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="sticky top-0 z-10 bg-white border-b">
         <div className="flex items-center gap-4 px-4 py-3">
           {profile && (
             <Link href="/">
-              <Button variant="ghost" size="icon">
+              <Button data-testid="back-button" variant="ghost" size="icon">
                 <ArrowLeft className="h-5 w-5" />
               </Button>
             </Link>

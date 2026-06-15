@@ -72,12 +72,13 @@ export function FoodPhotoUpload({
   };
 
   return (
-    <div className="w-full space-y-4">
+    <div data-testid="food-photo-upload" className="w-full space-y-4">
       {preview ? (
-        <Card className="relative overflow-hidden">
+        <Card data-testid="photo-preview" className="relative overflow-hidden">
           <img src={preview} alt="Food preview" className="w-full h-auto" />
           {!isLoading && (
             <Button
+              data-testid="clear-preview-button"
               variant="destructive"
               size="icon"
               className="absolute top-2 right-2"
@@ -90,6 +91,7 @@ export function FoodPhotoUpload({
       ) : (
         <div className="grid grid-cols-2 gap-4">
           <input
+            data-testid="camera-input"
             ref={cameraInputRef}
             type="file"
             accept="image/*"
@@ -99,6 +101,7 @@ export function FoodPhotoUpload({
             disabled={isLoading}
           />
           <Button
+            data-testid="camera-button"
             variant="default"
             size="lg"
             className="h-32 flex-col gap-2"
@@ -110,6 +113,7 @@ export function FoodPhotoUpload({
           </Button>
 
           <input
+            data-testid="file-input"
             ref={fileInputRef}
             type="file"
             accept="image/*"
@@ -118,6 +122,7 @@ export function FoodPhotoUpload({
             disabled={isLoading}
           />
           <Button
+            data-testid="upload-button"
             variant="outline"
             size="lg"
             className="h-32 flex-col gap-2"
@@ -131,7 +136,7 @@ export function FoodPhotoUpload({
       )}
 
       {error && (
-        <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+        <div data-testid="upload-error" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
           {error}
         </div>
       )}
