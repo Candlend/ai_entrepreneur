@@ -95,7 +95,10 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
     try {
       if (profile) {
         const storage = getStorage();
-        await storage.deleteBodyFatEntry(profile.id);
+        // Delete all user data
+        await storage.deleteFoodEntriesByUserId(profile.id);
+        await storage.deleteBodyFatEntriesByUserId(profile.id);
+        await storage.deleteUserProfile(profile.id);
       }
       setProfile(null);
     } catch (error) {

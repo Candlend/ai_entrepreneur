@@ -134,6 +134,11 @@ function FoodEntryCard({ index, entry, onDelete, formatTime }: FoodEntryCardProp
             src={entry.imageUrl}
             alt="食物照片"
             className="w-full h-32 object-cover rounded-lg"
+            onError={(e) => {
+              // Hide the image if it fails to load (e.g., blob URL revoked)
+              const target = e.target as HTMLImageElement;
+              target.style.display = 'none';
+            }}
           />
         </div>
       )}
